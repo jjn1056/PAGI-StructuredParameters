@@ -6,6 +6,7 @@ use Storable ();
 use Carp ();
 use PAGI::StructuredParameters::Exception::MissingParameter;
 use PAGI::StructuredParameters::Exception::InvalidArrayLength;
+use PAGI::StructuredParameters::Exception::InvalidArrayPointer;
 
 our $MAX_ARRAY_DEPTH = 1000;
 
@@ -182,6 +183,87 @@ sub _parse_formlike ($self, $context, $ns, $rules, $required) {
                 next;
             }
             $current->{$rule} = $self->_normalize_array_value($context->{$key});
+        }
+    }
+
+    return $current;
+}
+
+sub _parse_data ($self, $context, $ns, $rules, $required) {
+    my $current = {};
+
+    RULE: while (@$rules) {
+        my $rule = shift @$rules;
+
+        if ((ref($rule) || '') eq 'HASH') {
+            # +{ key => [...] } : the value at this pointer must be an array
+            my ($local_ns, $sub_rules) = %$rule;
+
+            my $value = $context;
+            for my $pointer (@$ns, $local_ns) {
+                if ((ref($value) || '') eq 'HASH' && exists $value->{$pointer}) {
+                    $value = $value->{$pointer};
+                }
+                else {
+                    $self->_record_missing(join('.', @$ns, $local_ns), $required);
+                    next RULE;
+                }
+            }
+
+            PAGI::StructuredParameters::Exception::InvalidArrayPointer->throw(
+                pointer => join('.', @$ns, $local_ns),
+            ) unless (ref($value) || '') eq 'ARRAY';
+
+            my $found = scalar @$value;
+            PAGI::StructuredParameters::Exception::InvalidArrayLength->throw(
+                pointer   => $local_ns,
+                max       => $self->{max_array_depth},
+                attempted => $found,
+            ) if $found > $self->{max_array_depth};
+
+            my @gathered;
+            for my $item (@$value) {
+                my $cloned = Storable::dclone($sub_rules);
+                $cloned = [''] unless @$cloned;    # bare array case
+                my $parsed = $self->_parse_data($item, [], $cloned, $required);
+                next if (ref($parsed) || '') eq 'HASH' && !%$parsed;
+                push @gathered, $parsed;
+            }
+            $current->{$local_ns} = \@gathered;
+        }
+        elsif ((ref($rules->[0]) || '') eq 'ARRAY') {
+            # scalar key followed by \@subkeys : a nested hash
+            my $value = $self->_parse_data(
+                $context, [@$ns, $rule], shift(@$rules), $required,
+            );
+            next unless %$value;
+            $current->{$rule} = $value;
+        }
+        elsif ($rule eq '') {
+            my $value = $context;
+            for my $pointer (@$ns) {
+                if ((ref($value) || '') eq 'HASH' && exists $value->{$pointer}) {
+                    $value = $value->{$pointer};
+                }
+                else {
+                    $self->_record_missing(join('.', @$ns, $rule), $required);
+                    next RULE;
+                }
+            }
+            $current = $self->_normalize_array_value($value);
+        }
+        else {
+            my $value = $context;
+            for my $pointer (@$ns, $rule) {
+                if ((ref($value) || '') eq 'HASH' && exists $value->{$pointer}) {
+                    $value = $value->{$pointer};
+                }
+                else {
+                    $self->_record_missing(join('.', @$ns, $rule), $required);
+                    next RULE;
+                }
+            }
+            $current->{$rule} = $self->_normalize_array_value($value);
         }
     }
 
