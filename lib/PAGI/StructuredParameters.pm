@@ -54,6 +54,21 @@ sub permitted ($self, @proto) {
     return $self->_parse(Storable::dclone($self->{src_data}), $ns, $rules, 0);
 }
 
+sub required ($self, @proto) {
+    my $on_missing = pop @proto;
+    Carp::croak('required needs an on-missing callback')
+        unless ref($on_missing) eq 'CODE';
+
+    local $self->{_missing} = [];
+    my ($ns, $rules) = $self->_namespace_and_rules(@proto);
+    my $parsed = $self->_parse(Storable::dclone($self->{src_data}), $ns, $rules, 1);
+
+    if (@{$self->{_missing}}) {
+        die $on_missing->($self->{context}, $self->{_missing});
+    }
+    return $parsed;
+}
+
 # Pull a leading \@namespace affix off the rule list, if present, and combine it
 # with any namespace set via ->namespace. A leading *arrayref* is unambiguously a
 # namespace (top-level rules are only scalars or hashrefs).
@@ -293,6 +308,24 @@ Returns the object for chaining.
 Lenient whitelist. Returns a clean hashref containing only the permitted, present
 keys, reconstructed into the shape the rules describe. Absent keys are simply
 omitted.
+
+=head2 required
+
+    my $clean = $params->required(@rules, $on_missing);
+
+Strict whitelist. The trailing argument B<must> be a coderef (otherwise a loud
+C<required needs an on-missing callback> error is raised at the call site).
+
+On success, returns the clean hashref, exactly as L</permitted> would. If any
+required key is absent, C<$on_missing> is invoked as
+C<< $on_missing->($context, \@missing) >> — where C<$context> is the object's
+C<context> attribute (in L<PAGI::Nano> this is the request context C<$c>) and
+C<\@missing> is an arrayref of every missing dotted key path — and its return
+value is thrown. PAGI::Nano's dispatch catches that thrown, respond-able value
+and sends it, making the failure response explicit and chosen at the call site.
+
+Passing the context as an argument (rather than closing over it) lets the
+callback be a shared, named sub reused across routes.
 
 =head1 SEE ALSO
 
