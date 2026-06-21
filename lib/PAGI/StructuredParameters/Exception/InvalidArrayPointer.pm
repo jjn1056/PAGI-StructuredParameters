@@ -16,6 +16,8 @@ sub message ($self) {
 
 1;
 
+=encoding utf8
+
 =head1 NAME
 
 PAGI::StructuredParameters::Exception::InvalidArrayPointer - Expected an array but found another shape

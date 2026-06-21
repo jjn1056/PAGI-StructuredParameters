@@ -70,6 +70,8 @@ async sub _engine ($self) {
 
 1;
 
+=encoding utf8
+
 =head1 NAME
 
 PAGI::StructuredParameters::Request - Request-bound, asynchronous strong parameters
@@ -90,7 +92,8 @@ the request (awaiting the body for C<body>/C<data>; the query string is read
 synchronously), constructs a synchronous engine, and delegates.
 
 You normally obtain one of these from L<PAGI::StructuredParameters/from_body>,
-L</from_query>, L</from_data>, or — in L<PAGI::Nano> — from C<< $c->params >>.
+L<PAGI::StructuredParameters/from_query>, L<PAGI::StructuredParameters/from_data>,
+or — in L<PAGI::Nano> — from C<< $c->params >>.
 
 =head1 CONFIGURATION METHODS
 

@@ -19,6 +19,8 @@ sub message ($self) {
 
 1;
 
+=encoding utf8
+
 =head1 NAME
 
 PAGI::StructuredParameters::Exception::MissingParameter - A required parameter was absent

@@ -300,6 +300,8 @@ sub _record_missing ($self, $key, $required) {
 
 1;
 
+=encoding utf8
+
 =head1 NAME
 
 PAGI::StructuredParameters - Whitelist and structure incoming request parameters

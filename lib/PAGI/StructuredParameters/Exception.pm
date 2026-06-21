@@ -21,6 +21,8 @@ sub message ($self) { 'General error with structured parameters.' }
 
 1;
 
+=encoding utf8
+
 =head1 NAME
 
 PAGI::StructuredParameters::Exception - Base class for structured-parameter errors
