@@ -1,7 +1,7 @@
 package PAGI::StructuredParameters::Exception::MissingParameter;
 
-use v5.40;
-use experimental 'signatures';
+use strict;
+use warnings;
 use parent -norequire, 'PAGI::StructuredParameters::Exception';
 use PAGI::StructuredParameters::Exception;
 
@@ -9,11 +9,12 @@ use PAGI::StructuredParameters::Exception;
 # the full list of missing dotted key paths; 'param' is the first, for a concise
 # single-line message.
 
-sub param ($self) { $self->{param} // ($self->{missing} // [])->[0] }
+sub param { my ($self) = @_; $self->{param} // ($self->{missing} // [])->[0] }
 
-sub missing ($self) { $self->{missing} // [defined $self->{param} ? $self->{param} : ()] }
+sub missing { my ($self) = @_; $self->{missing} // [defined $self->{param} ? $self->{param} : ()] }
 
-sub message ($self) {
+sub message {
+    my ($self) = @_;
     return "Required parameter '@{[ $self->param ]}' is missing.";
 }
 

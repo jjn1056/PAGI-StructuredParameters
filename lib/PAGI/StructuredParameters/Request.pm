@@ -1,7 +1,7 @@
 package PAGI::StructuredParameters::Request;
 
-use v5.40;
-use experimental 'signatures';
+use strict;
+use warnings;
 use Future::AsyncAwait;
 use PAGI::StructuredParameters;
 
@@ -11,7 +11,7 @@ use PAGI::StructuredParameters;
 # engine, and delegate. The configuration methods are synchronous and chainable,
 # so the idiom reads:  await $obj->namespace(['person'])->permitted(@rules)
 
-sub new ($class, %args) {
+sub new { my ($class, %args) = @_;
     return bless {
         request         => $args{request},
         kind            => $args{kind},        # 'body' | 'query' | 'data'
@@ -22,32 +22,32 @@ sub new ($class, %args) {
     }, $class;
 }
 
-sub namespace ($self, $arg = undef) {
+sub namespace { my ($self, $arg) = @_;
     $self->{namespace} = $arg if defined $arg;
     return $self;
 }
 
-sub flatten_array_value ($self, $arg = undef) {
+sub flatten_array_value { my ($self, $arg) = @_;
     $self->{flatten} = $arg if defined $arg;
     return $self;
 }
 
-sub max_array_depth ($self, $arg = undef) {
+sub max_array_depth { my ($self, $arg) = @_;
     $self->{max_array_depth} = $arg if defined $arg;
     return $self;
 }
 
-async sub permitted ($self, @rules) {
+async sub permitted { my ($self, @rules) = @_;
     my $engine = await $self->_engine;
     return $engine->permitted(@rules);
 }
 
-async sub required ($self, @rules) {
+async sub required { my ($self, @rules) = @_;
     my $engine = await $self->_engine;
     return $engine->required(@rules);
 }
 
-async sub _engine ($self) {
+async sub _engine { my ($self) = @_;
     my $req  = $self->{request};
     my $kind = $self->{kind};
 

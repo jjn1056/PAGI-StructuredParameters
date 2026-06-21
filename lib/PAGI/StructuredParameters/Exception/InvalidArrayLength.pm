@@ -1,17 +1,18 @@
 package PAGI::StructuredParameters::Exception::InvalidArrayLength;
 
-use v5.40;
-use experimental 'signatures';
+use strict;
+use warnings;
 use parent -norequire, 'PAGI::StructuredParameters::Exception';
 use PAGI::StructuredParameters::Exception;
 
 # Raised when array reconstruction for a key would exceed max_array_depth.
 
-sub pointer   ($self) { $self->{pointer} }
-sub max       ($self) { $self->{max} }
-sub attempted ($self) { $self->{attempted} }
+sub pointer   { my ($self) = @_; $self->{pointer} }
+sub max       { my ($self) = @_; $self->{max} }
+sub attempted { my ($self) = @_; $self->{attempted} }
 
-sub message ($self) {
+sub message {
+    my ($self) = @_;
     return "Pointer '@{[ $self->pointer ]}' has array length of "
         . "'@{[ $self->attempted ]}' but maximum is '@{[ $self->max ]}'.";
 }

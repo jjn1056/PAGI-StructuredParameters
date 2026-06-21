@@ -1,16 +1,17 @@
 package PAGI::StructuredParameters::Exception::InvalidArrayPointer;
 
-use v5.40;
-use experimental 'signatures';
+use strict;
+use warnings;
 use parent -norequire, 'PAGI::StructuredParameters::Exception';
 use PAGI::StructuredParameters::Exception;
 
 # Raised when nested data names an array rule but the value at that pointer is
 # not an arrayref.
 
-sub pointer ($self) { $self->{pointer} }
+sub pointer { my ($self) = @_; $self->{pointer} }
 
-sub message ($self) {
+sub message {
+    my ($self) = @_;
     return "Pointer '@{[ $self->pointer ]}' is not an array.";
 }
 

@@ -1,7 +1,7 @@
 package PAGI::StructuredParameters;
 
-use v5.40;
-use experimental 'signatures';
+use strict;
+use warnings;
 use Storable ();
 use Carp ();
 use PAGI::StructuredParameters::Exception::MissingParameter;
@@ -15,7 +15,7 @@ our $MAX_ARRAY_DEPTH = 1000;
 # children[0].age) or already-nested body data, it whitelists and reconstructs
 # only the rule-described shape. Validation of *values* is out of scope.
 
-sub new ($class, %args) {
+sub new { my ($class, %args) = @_;
     my $src = $args{src} // 'body';
     my $flatten = exists $args{flatten_array_value}
         ? $args{flatten_array_value}
@@ -33,21 +33,21 @@ sub new ($class, %args) {
 
 # --- request adapters -------------------------------------------------------
 
-sub from_body ($class, $req, $context = undef) {
+sub from_body { my ($class, $req, $context) = @_;
     require PAGI::StructuredParameters::Request;
     return PAGI::StructuredParameters::Request->new(
         request => $req, kind => 'body', context => $context,
     );
 }
 
-sub from_query ($class, $req, $context = undef) {
+sub from_query { my ($class, $req, $context) = @_;
     require PAGI::StructuredParameters::Request;
     return PAGI::StructuredParameters::Request->new(
         request => $req, kind => 'query', context => $context,
     );
 }
 
-sub from_data ($class, $req, $context = undef) {
+sub from_data { my ($class, $req, $context) = @_;
     require PAGI::StructuredParameters::Request;
     return PAGI::StructuredParameters::Request->new(
         request => $req, kind => 'data', context => $context,
@@ -56,29 +56,29 @@ sub from_data ($class, $req, $context = undef) {
 
 # --- configuration (chainable) ---------------------------------------------
 
-sub namespace ($self, $arg = undef) {
+sub namespace { my ($self, $arg) = @_;
     $self->{namespace} = $arg if defined $arg;
     return $self;
 }
 
-sub flatten_array_value ($self, $arg = undef) {
+sub flatten_array_value { my ($self, $arg) = @_;
     $self->{flatten_array_value} = $arg if defined $arg;
     return $self;
 }
 
-sub max_array_depth ($self, $arg = undef) {
+sub max_array_depth { my ($self, $arg) = @_;
     $self->{max_array_depth} = $arg if defined $arg;
     return $self;
 }
 
 # --- terminal whitelisting --------------------------------------------------
 
-sub permitted ($self, @proto) {
+sub permitted { my ($self, @proto) = @_;
     my ($ns, $rules) = $self->_namespace_and_rules(@proto);
     return $self->_parse(Storable::dclone($self->{src_data}), $ns, $rules, 0);
 }
 
-sub required ($self, @proto) {
+sub required { my ($self, @proto) = @_;
     my $on_missing = pop @proto;
     Carp::croak('required needs an on-missing callback')
         unless ref($on_missing) eq 'CODE';
@@ -96,7 +96,7 @@ sub required ($self, @proto) {
 # Pull a leading \@namespace affix off the rule list, if present, and combine it
 # with any namespace set via ->namespace. A leading *arrayref* is unambiguously a
 # namespace (top-level rules are only scalars or hashrefs).
-sub _namespace_and_rules ($self, @proto) {
+sub _namespace_and_rules { my ($self, @proto) = @_;
     my $ns = $self->{namespace} // [];
     if (@proto && ref($proto[0]) eq 'ARRAY') {
         my $affix = shift @proto;
@@ -105,25 +105,25 @@ sub _namespace_and_rules ($self, @proto) {
     return ($ns, [@proto]);
 }
 
-sub _normalize_array_value ($self, $value) {
+sub _normalize_array_value { my ($self, $value) = @_;
     return $value unless $self->{flatten_array_value};
     return ((ref($value) || '') eq 'ARRAY') ? $value->[-1] : $value;
 }
 
 # Empty final index ('') sorts last; numeric indexes sort numerically.
-sub _sort_indexes (@indexes) {
+sub _sort_indexes { my (@indexes) = @_;
     return sort {
         $a eq '' ? 1 : $b eq '' ? -1 : $a <=> $b
     } @indexes;
 }
 
-sub _parse ($self, $context, $ns, $rules, $required) {
+sub _parse { my ($self, $context, $ns, $rules, $required) = @_;
     return $self->{src} eq 'data'
         ? $self->_parse_data($context, $ns, $rules, $required)
         : $self->_parse_formlike($context, $ns, $rules, $required);
 }
 
-sub _parse_formlike ($self, $context, $ns, $rules, $required) {
+sub _parse_formlike { my ($self, $context, $ns, $rules, $required) = @_;
     my $current = {};
 
     while (@$rules) {
@@ -212,7 +212,7 @@ sub _parse_formlike ($self, $context, $ns, $rules, $required) {
     return $current;
 }
 
-sub _parse_data ($self, $context, $ns, $rules, $required) {
+sub _parse_data { my ($self, $context, $ns, $rules, $required) = @_;
     my $current = {};
 
     RULE: while (@$rules) {
@@ -293,7 +293,7 @@ sub _parse_data ($self, $context, $ns, $rules, $required) {
     return $current;
 }
 
-sub _record_missing ($self, $key, $required) {
+sub _record_missing { my ($self, $key, $required) = @_;
     return unless $required;
     push @{$self->{_missing}}, $key;
 }

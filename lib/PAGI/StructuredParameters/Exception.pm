@@ -1,23 +1,25 @@
 package PAGI::StructuredParameters::Exception;
 
-use v5.40;
-use experimental 'signatures';
-use overload '""' => sub ($self, @) { $self->message }, fallback => 1;
+use strict;
+use warnings;
+use overload '""' => sub { my ($self) = @_; $self->message }, fallback => 1;
 
 # Base class for the structured-parameter exceptions. All represent malformed or
 # incomplete incoming data and so map to a 400 (Bad Request).
 
-sub new ($class, %args) {
+sub new {
+    my ($class, %args) = @_;
     return bless { %args }, $class;
 }
 
-sub throw ($class, %args) {
+sub throw {
+    my ($class, %args) = @_;
     die $class->new(%args);
 }
 
-sub status ($self) { 400 }
+sub status { 400 }
 
-sub message ($self) { 'General error with structured parameters.' }
+sub message { 'General error with structured parameters.' }
 
 1;
 
