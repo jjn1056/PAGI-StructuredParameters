@@ -1,0 +1,8 @@
+/.build/
+/PAGI-StructuredParameters-*/
+/PAGI-StructuredParameters-*.tar.gz
+.DS_Store
+*.bak
+nytprof.out
+/.carton/
+/local/
