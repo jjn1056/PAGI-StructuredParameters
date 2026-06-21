@@ -31,6 +31,29 @@ sub new ($class, %args) {
     }, $class;
 }
 
+# --- request adapters -------------------------------------------------------
+
+sub from_body ($class, $req, $context = undef) {
+    require PAGI::StructuredParameters::Request;
+    return PAGI::StructuredParameters::Request->new(
+        request => $req, kind => 'body', context => $context,
+    );
+}
+
+sub from_query ($class, $req, $context = undef) {
+    require PAGI::StructuredParameters::Request;
+    return PAGI::StructuredParameters::Request->new(
+        request => $req, kind => 'query', context => $context,
+    );
+}
+
+sub from_data ($class, $req, $context = undef) {
+    require PAGI::StructuredParameters::Request;
+    return PAGI::StructuredParameters::Request->new(
+        request => $req, kind => 'data', context => $context,
+    );
+}
+
 # --- configuration (chainable) ---------------------------------------------
 
 sub namespace ($self, $arg = undef) {
@@ -336,6 +359,33 @@ else. Already-nested body data (such as decoded JSON) is simply whitelisted.
 C<src_data> is the materialized source hash. For request-bound, asynchronous
 sources (a POST body), use the adapters in
 L<PAGI::StructuredParameters::Request> instead.
+
+=head1 REQUEST ADAPTERS
+
+These class methods bind the engine to a live L<PAGI::Request>, returning a
+L<PAGI::StructuredParameters::Request> whose C<permitted>/C<required> are
+asynchronous (the request body is read with C<await>).
+
+=head2 from_body
+
+    my $params = PAGI::StructuredParameters->from_body($req, $context);
+
+Source is the request's form/body parameters (array values flattened by default).
+
+=head2 from_query
+
+    my $params = PAGI::StructuredParameters->from_query($req, $context);
+
+Source is the URI query string (array values flattened by default).
+
+=head2 from_data
+
+    my $params = PAGI::StructuredParameters->from_data($req, $context);
+
+Source is the decoded request body data such as JSON (arrays kept as-is).
+
+The optional C<$context> is passed as the first argument to C<required>'s
+on-missing callback.
 
 =head1 RULE SPECIFICATIONS
 
