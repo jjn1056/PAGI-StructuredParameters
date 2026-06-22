@@ -148,6 +148,14 @@ sub _parse_formlike { my ($self, $context, $ns, $rules, $required) = @_;
                 attempted => $found,
             ) if $found > $self->{max_array_depth};
 
+            unless (%indexes) {
+                # The array key is wholly absent from the input. With no indexes
+                # the index loop never runs, so report the key missing here (a
+                # no-op for permitted, where $required is false).
+                $self->_record_missing($key, $required);
+                next;
+            }
+
             for my $index (_sort_indexes(keys %indexes)) {
                 my $cloned = Storable::dclone($sub_rules);
                 $cloned = [''] unless @$cloned;    # bare array case: +{ email => [] }

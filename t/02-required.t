@@ -51,6 +51,18 @@ subtest 'all missing keys are collected, not just the first' => sub {
     is $seen, ['a', 'b', 'c'], 'every missing required key is reported';
 };
 
+subtest 'an entirely-absent required array key is reported missing' => sub {
+    my $sp = PAGI::StructuredParameters->new(
+        src      => 'body',
+        src_data => { title => 'Buy milk' },    # no 'tags' at all
+    );
+    my $seen;
+    my $on_missing = sub ($context, $missing) { $seen = $missing; die "boom\n" };
+    eval { $sp->required('title', +{ tags => [] }, $on_missing) };
+    is $seen, ['tags'],
+        'a required array rule whose key is wholly absent fires the callback';
+};
+
 subtest 'omitting the on-missing callback is a setup error' => sub {
     my $sp = PAGI::StructuredParameters->new(
         src      => 'body',
