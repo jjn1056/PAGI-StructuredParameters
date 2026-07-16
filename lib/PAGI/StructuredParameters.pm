@@ -8,6 +8,8 @@ use PAGI::StructuredParameters::Exception::MissingParameter;
 use PAGI::StructuredParameters::Exception::InvalidArrayLength;
 use PAGI::StructuredParameters::Exception::InvalidArrayPointer;
 
+our $VERSION = '0.001001';
+
 our $MAX_ARRAY_DEPTH = 1000;
 
 # A no-dependency port of the core of Catalyst::Utils::StructuredParameters:
