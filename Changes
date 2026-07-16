@@ -1,6 +1,6 @@
 Revision history for PAGI-StructuredParameters
 
-0.001000  2026-06-20
+0.001000  2026-07-15
         - Initial release.
         - No-dependency port of the core of
           Catalyst::Utils::StructuredParameters, decoupled from Catalyst.

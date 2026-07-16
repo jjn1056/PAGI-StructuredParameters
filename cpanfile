@@ -4,7 +4,7 @@
 requires 'perl', '5.018';
 
 # The body/query/data adapters build their source from a PAGI::Request.
-requires 'PAGI::Tools', '0.002000';
+requires 'PAGI::Tools', '0.002002';
 
 # Core-Perl deep clone for isolating the parse from the live request data.
 requires 'Storable';
